@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>6 Meses amor ❤️</title>
+  <meta name="claude:search">
+  <style>
+    :root {
+      --bg-deep: #05070f;
+      --bg-panel: #0c1326;
+      --accent-gold: #e8b35c;
+      --accent-blue: #4a7fd6;
+      --text-main: #eef1f8;
+      --text-soft: #b7c0d8;
+      --border-soft: rgba(232, 179, 92, 0.25);
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: Georgia, 'Times New Roman', serif;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      overflow-x: hidden;
+    }
+
+    #stars-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      display: block;
+    }
+
+    #warp-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(circle at center,
+          rgba(255, 255, 255, 0.9) 0%,
+          rgba(232, 179, 92, 0.6) 15%,
+          rgba(74, 127, 214, 0.4) 35%,
+          transparent 70%);
+    }
+
+    #warp-overlay.warping {
+      animation: warpPulse 0.7s ease-in-out;
+    }
+
+    @keyframes warpPulse {
+      0% {
+        opacity: 0;
+        transform: scale(0.1);
+      }
+
+      40% {
+        opacity: 0.9;
+        transform: scale(1.4);
+      }
+
+      100% {
+        opacity: 0;
+        transform: scale(2.2);
+      }
+    }
+
+    /* Planetas decorativos flotando en el fondo */
+    .bg-planet {
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.35;
+    }
+
+    .bp-1 {
+      width: 160px;
+      height: 160px;
+      top: 8%;
+      right: -40px;
+      background: radial-gradient(circle at 35% 35%, #ffe8c2, #d69a4a 55%, #7a4a1f 85%);
+      box-shadow: inset -20px -20px 40px rgba(0, 0, 0, 0.5);
+      animation: floatPlanet1 36s ease-in-out infinite;
+    }
+
+    .bp-2 {
+      width: 90px;
+      height: 90px;
+      bottom: 10%;
+      left: -30px;
+      background: radial-gradient(circle at 35% 35%, #bcd4ff, #4a7fd6 55%, #1f3d7a 85%);
+      box-shadow: inset -14px -14px 26px rgba(0, 0, 0, 0.5);
+      animation: floatPlanet2 42s ease-in-out infinite;
+    }
+
+    @keyframes floatPlanet1 {
+
+      0%,
+      100% {
+        transform: translateY(0) translateX(0);
+      }
+
+      50% {
+        transform: translateY(30px) translateX(-15px);
+      }
+    }
+
+    @keyframes floatPlanet2 {
+
+      0%,
+      100% {
+        transform: translateY(0) translateX(0);
+      }
+
+      50% {
+        transform: translateY(-25px) translateX(15px);
+      }
+    }
+
+    /* Pantalla de inicio */
+    #intro-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(5, 7, 15, 0.82);
+      transition: opacity 0.6s ease;
+      padding: 20px;
+    }
+
+    #intro-screen.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .intro-content .kicker {
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--accent-gold);
+      font-family: Arial, sans-serif;
+    }
+
+    .intro-content h1 {
+      font-size: clamp(30px, 7vw, 48px);
+      margin: 14px 0 10px;
+      font-weight: normal;
+      color: var(--text-main);
+    }
+
+    .intro-content p {
+      color: var(--text-soft);
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+      margin-bottom: 30px;
+    }
+
+    #startBtn,
+    #closePopupBtn,
+    #closeMemoryBtn,
+    #closeFinalBtn {
+      background: var(--accent-gold);
+      color: #1a1304;
+      border: none;
+      padding: 14px 32px;
+      border-radius: 999px;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    #startBtn:hover,
+    #closePopupBtn:hover,
+    #closeMemoryBtn:hover,
+    #closeFinalBtn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Mosaico de recuerdos */
+    .mosaic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mosaic-tile {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 16px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.2s ease, background 0.2s ease;
+      font-family: Arial, sans-serif;
+    }
+
+    .mosaic-tile:hover,
+    .mosaic-tile:active {
+      transform: scale(1.06);
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .mosaic-tile .planet-icon {
+      margin-right: 0;
+    }
+
+    .mosaic-tile .tile-label {
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--text-soft);
+    }
+
+    .mosaic-tile .tile-title {
+      font-size: 12px;
+      color: var(--text-main);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* Ventanita intermedia con el mensajito antes de entrar */
+    #popup-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 101;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: rgba(5, 7, 15, 0.92);
+      padding: 20px;
+    }
+
+    .popup-content {
+      max-width: 420px;
+    }
+
+    .popup-content p {
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--text-main);
+      margin-bottom: 20px;
+      font-family: Arial, sans-serif;
+    }
+
+    .popup-photo {
+      max-width: 260px;
+      margin: 0 auto 24px;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    header .kicker {
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--accent-gold);
+      font-family: Arial, sans-serif;
+    }
+
+    header h1 {
+      font-size: clamp(26px, 6vw, 38px);
+      margin: 10px 0 6px;
+      font-weight: normal;
+    }
+
+    header p {
+      color: var(--text-soft);
+      font-size: 14px;
+      font-family: Arial, sans-serif;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+
+    .heart-counter {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 20px;
+      color: var(--text-main);
+      margin: 18px 0;
+      letter-spacing: 1px;
+    }
+
+    .round-progress {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      color: var(--text-soft);
+      margin: -10px 0 18px;
+      letter-spacing: 0.5px;
+    }
+
+    /* Área del minijuego */
+    #game-area {
+      position: relative;
+      width: 100%;
+      height: 62vh;
+      min-height: 380px;
+      max-height: 560px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .asteroid {
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-radius: 42% 58% 55% 45% / 48% 42% 58% 52%;
+      background: radial-gradient(circle at 35% 30%, #8a7a68, #574a3c 60%, #2b241d 100%);
+      box-shadow: inset -6px -6px 10px rgba(0, 0, 0, 0.5), 0 0 10px rgba(0, 0, 0, 0.3);
+      cursor: pointer;
+      will-change: transform;
+    }
+
+    .asteroid.golden {
+      background: radial-gradient(circle at 35% 30%, #fff3cf, #e8b35c 55%, #a56a1f 100%);
+      box-shadow: inset -6px -6px 10px rgba(0, 0, 0, 0.3), 0 0 25px rgba(232, 179, 92, 0.8);
+      animation: goldenPulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes goldenPulse {
+
+      0%,
+      100% {
+        filter: brightness(1);
+      }
+
+      50% {
+        filter: brightness(1.3);
+      }
+    }
+
+    .asteroid.blackhole {
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 50%, #000 0%, #1a0a2e 45%, #4a1a6e 75%, rgba(138, 43, 226, 0.55) 100%);
+      box-shadow: 0 0 22px rgba(138, 43, 226, 0.65), inset 0 0 14px rgba(0, 0, 0, 0.85);
+      animation: blackholeSpin 3s linear infinite;
+    }
+
+    @keyframes blackholeSpin {
+      from {
+        filter: hue-rotate(0deg);
+      }
+
+      to {
+        filter: hue-rotate(360deg);
+      }
+    }
+
+    .minus-pop {
+      position: absolute;
+      pointer-events: none;
+      font-size: 15px;
+      font-family: Arial, sans-serif;
+      font-weight: bold;
+      color: #ff6b6b;
+      animation: heartPop 0.8s ease-out forwards;
+      z-index: 5;
+    }
+
+    .heart-pop {
+      position: absolute;
+      pointer-events: none;
+      font-size: 22px;
+      animation: heartPop 0.8s ease-out forwards;
+      z-index: 5;
+    }
+
+    @keyframes heartPop {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+
+      100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(1.4);
+      }
+    }
+
+    /* Modales (recuerdo y mensaje final) */
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(5, 7, 15, 0.85);
+      padding: 20px;
+    }
+
+    .modal.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 28px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 82vh;
+      overflow-y: auto;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+      scrollbar-width: thin;
+      scrollbar-color: var(--accent-gold) transparent;
+    }
+
+    .modal-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .modal-content::-webkit-scrollbar-thumb {
+      background: var(--border-soft);
+      border-radius: 10px;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-content .month-label {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent-blue);
+      margin-bottom: 6px;
+    }
+
+    .modal-content h2 {
+      margin: 0 0 18px;
+      font-size: 24px;
+      font-weight: normal;
+      color: var(--accent-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .planet-icon {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      margin-right: 12px;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: inset -6px -6px 8px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 255, 255, 0.12);
+    }
+
+    .planet-1 {
+      background: radial-gradient(circle at 35% 35%, #ffd98a, #e8b35c 60%, #a56a1f);
+    }
+
+    .planet-2 {
+      background: radial-gradient(circle at 35% 35%, #8fb8ff, #4a7fd6 60%, #1f3d7a);
+    }
+
+    .planet-3 {
+      background: radial-gradient(circle at 35% 35%, #ffb3b3, #d65a5a 60%, #7a1f1f);
+    }
+
+    .planet-4 {
+      background: radial-gradient(circle at 35% 35%, #c8a8ff, #8a5ad6 60%, #3d1f7a);
+    }
+
+    .planet-5 {
+      background: radial-gradient(circle at 35% 35%, #ffe8a8, #d6ac5a 60%, #7a5a1f);
+    }
+
+    .planet-6 {
+      background: radial-gradient(circle at 35% 35%, #a8ffe0, #5ad6ac 60%, #1f7a5a);
+    }
+
+    .planet-icon.has-ring::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 14px;
+      border: 2px solid rgba(232, 179, 92, 0.6);
+      border-radius: 50%;
+      transform: translate(-50%, -50%) rotate(-20deg);
+      pointer-events: none;
+    }
+
+    .photo-slot {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border: 1px dashed var(--border-soft);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-soft);
+      font-family: Arial, sans-serif;
+      font-size: 13px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* Cuando el recuadro tiene foto puesta (clase has-photo), se muestra la
+       imagen y se esconde el texto de "Imagen de..." */
+    .photo-slot.has-photo img {
+      display: block;
+    }
+
+    .photo-slot.has-photo span {
+      display: none;
+    }
+
+    .modal-content p.text {
+      line-height: 1.7;
+      font-size: 16px;
+      color: var(--text-main);
+      margin-bottom: 20px;
+    }
+
+    #final-modal .kicker {
+      font-family: Arial, sans-serif;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-size: 12px;
+      color: var(--accent-gold);
+    }
+
+    #final-modal p {
+      max-width: 400px;
+      margin: 16px auto 0;
+      line-height: 1.8;
+      font-size: 16px;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    #final-modal .signature {
+      margin-top: 20px;
+      font-style: italic;
+      color: var(--accent-gold);
+    }
+  </style>
+</head>
+
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+  <div class="bg-planet bp-1"></div>
+  <div class="bg-planet bp-2"></div>
+  <div id="warp-overlay"></div>
+
+  <div id="intro-screen">
+    <div class="intro-content">
+      <div class="kicker">S.T.A.Y.</div>
+      <h1>NUESTRO VIAJE AMOR ❤️</h1>
+      <p>6 meses juntos y aún un universo entero por recorrer 🫶❤️</p>
+      <button id="startBtn">Lista?? Te enseño lo que llevamos 😌❤️</button>
+    </div>
+  </div>
+
+  <div id="popup-screen">
+    <div class="popup-content">
+      <p>Sé que te quito horas valiosas de sueño amor jajajaja pero es por una buena causa bonita jajaja ❤️❤️</p>
+      <div class="photo-slot popup-photo has-photo"><img src="descarga_1.jpeg" alt="Gatito con corazón"
+          style="object-position: center;"><span>Imagen de
+          gatito con
+          corazón
+          🐱❤️</span></div>
+      <button id="closePopupBtn">Ver todo ❤️</button>
+    </div>
+  </div>
+
+  <!-- Música de fondo: reemplaza el src de abajo con tu canción (ver instrucciones) -->
+  <audio id="bg-music" loop>
+    <source src="Interstellar_ First Step - Hans Zimmer - Epic Piano Solo _ Leiki Ueda.mp3" type="audio/mpeg">
+  </audio>
+
+  <div class="wrap">
+    <header>
+      <div class="kicker">S.T.A.Y.</div>
+      <h1>Nuestro viaje 🫶</h1>
+      <p>Destruye los asteroides y recolecta los corazones que sueltan para ir desbloqueando cada mensaje que represente
+        estos 6
+        meses ❤️🥹. Y OJITO amor, hay destellos asi que no te sorprendas jajaja avisada estas ❤️.</p>
+    </header>
+
+    <div class="heart-counter">❤️ <span id="heartCount">0</span> / 6</div>
+    <div class="round-progress" id="roundProgress">Asteroides: 0/1</div>
+
+    <div id="game-area"></div>
+  </div>
+
+  <!-- Modal de recuerdo desbloqueado -->
+  <div class="modal" id="memory-modal">
+    <div class="modal-content">
+      <div class="month-label" id="memoryLabel">Mes 1</div>
+      <h2><span class="planet-icon" id="memoryPlanet"></span><span id="memoryTitleText">El despegue</span></h2>
+      <div class="photo-slot"><img id="memoryPhoto" src="" alt="Foto del recuerdo"><span id="memoryPhotoLabel">Imagen
+          del mes</span></div>
+      <p class="text" id="memoryText">Texto del recuerdo.</p>
+      <button id="closeMemoryBtn">Continuar ❤️</button>
+    </div>
+  </div>
+
+  <!-- Modal del mensaje final -->
+  <div class="modal" id="final-modal">
+    <div class="modal-content" id="final-modal-content">
+      <div class="kicker">❤️ TE AMO ❤️</div>
+      <p>Llegamos hasta aquí, amor. Seis meses de recuerdos, medio año ya eh jaja, de risas, de aprender a querernos
+        mejor cada día, de aprender del uno y del otro, de su forma de vivir, y de uno que otro asteroide que nos tocó
+        esquivar juntos. Si algo me queda claro después de todo este viaje, es que no quiero que esto sea solo un
+        recuerdo bonito: quiero que sea apenas el comienzo de algo mucho más grande ❤️❤️.
+
+        Gracias por quedarte, por entenderme, por elegirme cada día aunque no siempre sea fácil, se que no soy el mejor
+        en varios sentidos, pero te prometo que lo intento, intento ser una mejor versión en varios aspectos, para ser
+        un mejor hombre para ti, uno del que tanto yo como tu te sientas orgullosa 🥹🫶. Gracias por ser el lugar al que
+        siempre quiero volver, sin importar qué tan lejos me sienta perdido a veces.
+
+        No sé qué tan grande sea el universo, pero sé que no quiero recorrerlo sin ti. Así que aquí sigo, como en la
+        canción de interstellar, STAY. Quédate conmigo, porque yo pienso quedarme contigo ❤️.
+
+        Te amo, hoy y en los meses que siguen, y jamás me cansaré de decirlo y de repetirlo cada mes que venga TE AMO,
+        te amo demasiado ❤️❤️❤️❤️.</p>
+      <div class="signature">— Tu chino 🫶</div>
+      <button id="closeFinalBtn" style="margin-top: 22px;">Revivir recuerdos ❤️</button>
+    </div>
+  </div>
+
+  <!-- Pantalla mosaico: revivir cualquier mes -->
+  <div class="modal" id="mosaic-screen">
+    <div class="modal-content" style="max-width: 480px;">
+      <div class="kicker"
+        style="font-family: Arial, sans-serif; letter-spacing: 3px; text-transform: uppercase; font-size: 12px; color: var(--accent-gold);">
+        NUESTRO VIAJE</div>
+      <h2 style="margin: 10px 0 4px; font-weight: normal; color: var(--text-main);">Revive cualquier recuerdo</h2>
+      <p style="font-family: Arial, sans-serif; font-size: 13px; color: var(--text-soft); margin: 0 0 18px;">Toca un
+        mes para volver a verlo</p>
+      <div class="mosaic-grid" id="mosaicGrid"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ---------- Datos de cada mes/recuerdo ---------- */
+    const MONTHS = [
+      {
+        label: 'Mes 1', planetClass: 'planet-1', title: 'El despegue',
+        text: 'Aún recuerdo esos nervios de QUE MENTIRA DIRE ANTES DE QUE SE DE CUENTA DE LA PEDIDA?? jajaja ese primer paso amor, sin saber bien qué venía después la verdad, solo con la certeza de que quería intentarlo. Fue el inicio de algo que solo queria vivir. Contigo aprendí que no hacía falta tener todo resuelto para lanzarme; solo hacía falta que fueras tú ❤️. Y hoy, con todo lo que hemos vivido, sigo queriendo seguir despegando contigo cada vez que haga falta.', photo: '1er_mes.jpeg', focus: 'center 15%'
+      },
+      {
+        label: 'Mes 2', planetClass: 'planet-2', title: 'Primera órbita',
+        text: 'Después del despegue vino algo que no esperaba: aprender a girar alrededor de ti sin perderme a mí mismo. Empezamos a encontrar un ritmo, una forma de estar cerca sin sentirnos nuevos ni extraños. Fue el mes en que dejaste de ser una sorpresa y empezaste a ser una costumbre bonita. Y quiero seguir orbitando a tu alrededor, encontrando siempre una forma distinta y mejor de acompañarte. "Giro alrededor tuyo sin que me jale la fuerza, solo las ganas. No es que no pueda escapar, es que no quiero" ❤️❤️.', photo: 'amor.jpeg', focus: 'center 85%'
+      },
+      {
+        label: 'Mes 3', planetClass: 'planet-3', title: 'Gravedad',
+        text: 'Hay meses en que uno se da cuenta de que ya no está cerca de alguien por curiosidad, sino porque algo te jala de verdad. Así me sentí este mes: atraído hacia ti de una forma que no supe explicar con palabras, solo con ganas de estar cerca, de no alejarme. Te volviste mi punto fijo, lo que me da estabilidad incluso cuando todo lo demás se mueve. Y pienso seguir dejándome atraer por ti, sin resistirme 🫶.', photo: 't_amo_mivida.jpeg', focus: 'center 35%'
+      },
+      {
+        label: 'Mes 4', planetClass: 'planet-4', title: 'Dilatación del tiempo',
+        text: 'Contigo el tiempo no se comporta igual. A veces un rato juntos se siente como si fueran horas de las buenas, y a veces los días sin verte se sienten eternos aunque solo pasen unas horas, los odio esos días jajaja. Este mes entendí que el tiempo no se mide en minutos cuando se trata de ti, se mide en ganas. Y aunque no entienda bien de física jaja, sí entiendo que contigo hasta el tiempo se comporta distinto, más lento cuando quiero que dure, más rápido cuando no quiero que se acabe 🥹❤️.', photo: 'descarga.jpeg', focus: 'center 40%'
+      },
+      {
+        label: 'Mes 5', planetClass: 'planet-5 has-ring', title: 'Horizonte de sucesos',
+        text: 'Dicen que el horizonte de sucesos es el punto donde ya no hay vuelta atrás. Y creo que este mes llegamos ahí, no por algo malo, sino porque ya no me imagino el camino sin ti en él. No es un límite que dé miedo, es uno que se siente como un hogar. Crucé esa línea con ganas, bastantes jajaja, sabiendo que contigo no hay necesidad de regresar a como era antes, porque lo de ahora, contigo, es mejor ❤️.', photo: 'WhatsApp Image 2026-12-18 at 5.30.03 PM.jpeg', focus: 'center 10%'
+      },
+      {
+        label: 'Mes 6', planetClass: 'planet-6', title: 'Llegada',
+        text: 'Seis meses no son el final de un viaje, son apenas la primera parada de uno mucho más largo. "Llegada" no significa que ya llegamos a donde íbamos, significa que llegamos juntos hasta aquí, y que desde aquí sigo queriendo caminar contigo ❤️, sin prisa, pero sin soltarte. Gracias por estos seis meses amor, por lo que vivimos, por lo que sentí contigo, y por todo lo que todavía quiero sentir a tu lado 🫶❤️.', photo: 'descarga_2.jpeg', focus: 'center'
+      }
+    ];
+
+    /* ---------- Referencias ---------- */
+    const introScreen = document.getElementById('intro-screen');
+    const startBtn = document.getElementById('startBtn');
+    const popupScreen = document.getElementById('popup-screen');
+    const closePopupBtn = document.getElementById('closePopupBtn');
+    const bgMusic = document.getElementById('bg-music');
+    const warpOverlay = document.getElementById('warp-overlay');
+
+    const gameArea = document.getElementById('game-area');
+    const heartCountEl = document.getElementById('heartCount');
+    const roundProgress = document.getElementById('roundProgress');
+
+    const memoryModal = document.getElementById('memory-modal');
+    const memoryLabel = document.getElementById('memoryLabel');
+    const memoryPlanet = document.getElementById('memoryPlanet');
+    const memoryTitleText = document.getElementById('memoryTitleText');
+    const memoryPhoto = document.getElementById('memoryPhoto');
+    const memoryPhotoLabel = document.getElementById('memoryPhotoLabel');
+    const memoryText = document.getElementById('memoryText');
+    const closeMemoryBtn = document.getElementById('closeMemoryBtn');
+
+    const finalModal = document.getElementById('final-modal');
+    const closeFinalBtn = document.getElementById('closeFinalBtn');
+    const mosaicScreen = document.getElementById('mosaic-screen');
+    const mosaicGrid = document.getElementById('mosaicGrid');
+    let viewingFromMosaic = false; // true cuando el recuerdo se abrió desde el mosaico
+
+    /* ---------- Pantallas iniciales ---------- */
+    startBtn.addEventListener('click', () => {
+      introScreen.classList.add('hidden');
+      popupScreen.style.display = 'flex';
+      setTimeout(() => { introScreen.style.display = 'none'; }, 600);
+    });
+
+    closePopupBtn.addEventListener('click', () => {
+      popupScreen.style.display = 'none';
+      bgMusic.play().catch(() => {
+        // Si el navegador bloquea el autoplay o aún no hay canción puesta, no truena nada
+      });
+      startGame();
+    });
+
+    function triggerWarpFlash() {
+      warpOverlay.classList.remove('warping');
+      void warpOverlay.offsetWidth;
+      warpOverlay.classList.add('warping');
+    }
+
+    /* ---------- Minijuego de asteroides ---------- */
+    let heartsCollected = 0;       // meses ya desbloqueados (0-6)
+    let monthProgress = 0;         // asteroides destruidos hacia el mes actual
+    let asteroids = [];
+    let spawnTimer = null;
+    let gameRunning = false;
+    let goldenSpawned = false;
+    let finalTriggered = false;
+    let lastFrameTime = 0;
+    const MAX_ACTIVE = 4;
+    const SPAWN_INTERVAL = 1300;
+    const BLACKHOLE_FROM_MONTH = 5; // a partir de qué mes aparecen agujeros negros
+    const BLACKHOLE_CHANCE = 0.3;
+
+    function currentMonthTarget() {
+      return heartsCollected + 1; // 1..6
+    }
+
+    function updateProgressDisplay() {
+      if (heartsCollected >= MONTHS.length) {
+        roundProgress.textContent = 'ESOOOOO AMOR ❤️';
+        return;
+      }
+      roundProgress.textContent = `Asteroides: ${monthProgress}/${currentMonthTarget()}`;
+    }
+
+    function startGame() {
+      if (gameRunning) return;
+      gameRunning = true;
+      updateProgressDisplay();
+      spawnTimer = setInterval(trySpawnAsteroid, SPAWN_INTERVAL);
+      requestAnimationFrame(gameLoop);
+    }
+
+    function pauseGame() {
+      gameRunning = false;
+      if (spawnTimer) clearInterval(spawnTimer);
+    }
+
+    function resumeGame() {
+      if (finalTriggered) return;
+      updateProgressDisplay();
+      gameRunning = true;
+      spawnTimer = setInterval(trySpawnAsteroid, SPAWN_INTERVAL);
+    }
+
+    function trySpawnAsteroid() {
+      if (!gameRunning) return;
+      if (asteroids.length >= MAX_ACTIVE) return;
+
+      if (heartsCollected >= MONTHS.length) {
+        if (!goldenSpawned && !finalTriggered) {
+          spawnAsteroid('golden');
+          goldenSpawned = true;
+        }
+        return;
+      }
+
+      const target = currentMonthTarget();
+      if (target >= BLACKHOLE_FROM_MONTH && Math.random() < BLACKHOLE_CHANCE) {
+        spawnAsteroid('blackhole');
+      } else {
+        spawnAsteroid('normal');
+      }
+    }
+
+    function spawnAsteroid(type) {
+      const isGolden = type === 'golden';
+      const isBlackhole = type === 'blackhole';
+      const size = isGolden ? 70 : (isBlackhole ? Math.floor(Math.random() * 15) + 55 : Math.floor(Math.random() * 25) + 40);
+      const areaWidth = gameArea.clientWidth;
+      const x = Math.random() * Math.max(areaWidth - size, 0);
+
+      // Entre más avanzado el mes, más rápido caen (menos para el dorado)
+      const monthFactor = Math.min(heartsCollected, MONTHS.length - 1);
+      const speedMultiplier = isGolden ? 1 : (1 + monthFactor * 0.15);
+      const baseSpeed = isGolden ? (Math.random() * 0.02 + 0.03) : (Math.random() * 0.025 + 0.035);
+
+      const el = document.createElement('div');
+      el.className = 'asteroid' + (isGolden ? ' golden' : '') + (isBlackhole ? ' blackhole' : '');
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+
+      const asteroid = {
+        el,
+        x,
+        y: -size,
+        vy: baseSpeed * speedMultiplier,
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 0.05,
+        size,
+        type
+      };
+
+      el.addEventListener('click', () => destroyAsteroid(asteroid));
+      gameArea.appendChild(el);
+      asteroids.push(asteroid);
+    }
+
+    function destroyAsteroid(asteroid) {
+      const index = asteroids.indexOf(asteroid);
+      if (index === -1) return;
+      asteroids.splice(index, 1);
+      asteroid.el.remove();
+
+      const cx = asteroid.x + asteroid.size / 2;
+      const cy = asteroid.y + asteroid.size / 2;
+
+      if (asteroid.type === 'golden') {
+        spawnHeartPop(cx, cy);
+        finalTriggered = true;
+        pauseGame();
+        triggerWarpFlash();
+        setTimeout(() => {
+          finalModal.classList.add('active');
+        }, 500);
+        return;
+      }
+
+      if (asteroid.type === 'blackhole') {
+        spawnMinusPop(cx, cy);
+        monthProgress = Math.max(monthProgress - 1, 0);
+        updateProgressDisplay();
+        return;
+      }
+
+      // Asteroide normal
+      spawnHeartPop(cx, cy);
+      monthProgress++;
+      updateProgressDisplay();
+
+      if (monthProgress >= currentMonthTarget()) {
+        heartsCollected++;
+        monthProgress = 0;
+        heartCountEl.textContent = heartsCollected;
+        triggerWarpFlash();
+
+        const monthData = MONTHS[heartsCollected - 1];
+        pauseGame();
+        setTimeout(() => showMemoryModal(monthData), 400);
+      }
+    }
+
+    function spawnHeartPop(x, y) {
+      const pop = document.createElement('div');
+      pop.className = 'heart-pop';
+      pop.textContent = '❤️';
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+      gameArea.appendChild(pop);
+      setTimeout(() => pop.remove(), 800);
+    }
+
+    function spawnMinusPop(x, y) {
+      const pop = document.createElement('div');
+      pop.className = 'minus-pop';
+      pop.textContent = '-1 💔';
+      pop.style.left = x + 'px';
+      pop.style.top = y + 'px';
+      gameArea.appendChild(pop);
+      setTimeout(() => pop.remove(), 800);
+    }
+
+    function showMemoryModal(monthData) {
+      memoryLabel.textContent = monthData.label;
+      memoryPlanet.className = 'planet-icon ' + monthData.planetClass;
+      memoryTitleText.textContent = monthData.title;
+      memoryText.textContent = monthData.text;
+      memoryPhotoLabel.textContent = 'Imagen de ' + monthData.label.toLowerCase();
+
+      const photoSlot = memoryPhoto.closest('.photo-slot');
+      if (monthData.photo) {
+        memoryPhoto.src = monthData.photo;
+        memoryPhoto.style.objectPosition = monthData.focus || 'center';
+        photoSlot.classList.add('has-photo');
+      } else {
+        memoryPhoto.src = '';
+        photoSlot.classList.remove('has-photo');
+      }
+
+      memoryModal.classList.add('active');
+    }
+
+    closeMemoryBtn.addEventListener('click', () => {
+      memoryModal.classList.remove('active');
+      if (viewingFromMosaic) {
+        viewingFromMosaic = false;
+        mosaicScreen.classList.add('active');
+      } else {
+        resumeGame();
+      }
+    });
+
+    /* ---------- Mosaico: revivir cualquier mes ---------- */
+    function buildMosaic() {
+      mosaicGrid.innerHTML = '';
+      MONTHS.forEach((monthData) => {
+        const tile = document.createElement('div');
+        tile.className = 'mosaic-tile';
+        tile.innerHTML =
+          '<span class="planet-icon ' + monthData.planetClass + '"></span>' +
+          '<span class="tile-label">' + monthData.label + '</span>' +
+          '<span class="tile-title">' + monthData.title + '</span>';
+        tile.addEventListener('click', () => {
+          viewingFromMosaic = true;
+          mosaicScreen.classList.remove('active');
+          showMemoryModal(monthData);
+        });
+        mosaicGrid.appendChild(tile);
+      });
+    }
+
+    closeFinalBtn.addEventListener('click', () => {
+      finalModal.classList.remove('active');
+      buildMosaic();
+      mosaicScreen.classList.add('active');
+    });
+
+    function gameLoop(time) {
+      const delta = lastFrameTime ? time - lastFrameTime : 16;
+      lastFrameTime = time;
+
+      const areaHeight = gameArea.clientHeight;
+
+      asteroids.forEach(a => {
+        a.y += a.vy * delta;
+        a.rotation += a.rotationSpeed * delta;
+        a.el.style.transform = `translate(${a.x}px, ${a.y}px) rotate(${a.rotation}deg)`;
+      });
+
+      asteroids = asteroids.filter(a => {
+        if (a.y > areaHeight) {
+          a.el.remove();
+          return false;
+        }
+        return true;
+      });
+
+      requestAnimationFrame(gameLoop);
+    }
+
+    /* ---------- Fondo animado de estrellas ---------- */
+    const starsCanvas = document.getElementById('stars-canvas');
+    const ctx = starsCanvas.getContext('2d');
+    let stars = [];
+    let shootingStar = null;
+
+    function resizeCanvas() {
+      starsCanvas.width = window.innerWidth;
+      starsCanvas.height = window.innerHeight;
+      generateStars();
+    }
+
+    function generateStars() {
+      const count = Math.floor((starsCanvas.width * starsCanvas.height) / 6000);
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * starsCanvas.width,
+        y: Math.random() * starsCanvas.height,
+        radius: Math.random() * 1.3 + 0.3,
+        baseAlpha: Math.random() * 0.6 + 0.3,
+        twinkleSpeed: Math.random() * 0.02 + 0.005,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function maybeSpawnShootingStar() {
+      if (!shootingStar && Math.random() < 0.004) {
+        const startX = Math.random() * starsCanvas.width;
+        shootingStar = {
+          x: startX,
+          y: 0,
+          vx: -4 - Math.random() * 3,
+          vy: 4 + Math.random() * 3,
+          life: 1
+        };
+      }
+    }
+
+    function drawShootingStar() {
+      if (!shootingStar) return;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 255, 255, ${shootingStar.life})`;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(shootingStar.x, shootingStar.y);
+      ctx.lineTo(shootingStar.x - shootingStar.vx * 4, shootingStar.y - shootingStar.vy * 4);
+      ctx.stroke();
+      ctx.restore();
+
+      shootingStar.x += shootingStar.vx;
+      shootingStar.y += shootingStar.vy;
+      shootingStar.life -= 0.02;
+
+      if (shootingStar.life <= 0 || shootingStar.y > starsCanvas.height) {
+        shootingStar = null;
+      }
+    }
+
+    function animateStars(time) {
+      ctx.clearRect(0, 0, starsCanvas.width, starsCanvas.height);
+      stars.forEach(star => {
+        const twinkle = Math.sin(time * star.twinkleSpeed + star.phase) * 0.3;
+        const alpha = Math.min(1, Math.max(0.1, star.baseAlpha + twinkle));
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+        ctx.fill();
+      });
+
+      maybeSpawnShootingStar();
+      drawShootingStar();
+
+      requestAnimationFrame(animateStars);
+    }
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    requestAnimationFrame(animateStars);
+  </script>
+
+</body>
+
+</html>
